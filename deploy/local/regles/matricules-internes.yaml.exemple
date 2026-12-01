@@ -1,0 +1,53 @@
+# Exemple de pack de règles propre à votre organisation — DaLoP IA
+#
+# 1. Copiez ce fichier en « matricules-internes.yaml » dans ce dossier (deploy/local/regles).
+# 2. Adaptez les motifs à VOS formats (matricules, numéros de dossier, codes clients…).
+# 3. Relancez le déploiement : les tests intégrés au pack (examples) sont vérifiés au démarrage
+#    du moteur ; un pack invalide empêche le démarrage avec un message qui dit quoi corriger.
+#
+# Les fichiers *.yaml de ce dossier ne sont pas versionnés (voir .gitignore) : vos formats
+# internes restent chez vous. Format complet : engine/dlp_engine/packs/README.md
+
+id: interne-exemple
+name: Identifiants internes (exemple)
+version: 1.0.0
+description: Matricules des agents et numéros de dossier client, au format de l'organisation.
+maintainers:
+- Service informatique
+
+recognizers:
+  # Matricule agent : « AGT- » suivi de 5 chiffres, ex. AGT-00412
+  - id: matricule_agent
+    entity_type: MATRICULE_AGENT        # nouveau type : il faut un libellé de masquage
+    label: Matricule agent
+    redaction_label: MATRICULE          # le texte envoyé à l'IA contiendra [MATRICULE_1]
+    severity: high
+    pattern: '(?<![A-Z0-9])(?P<value>AGT-\d{5})(?![0-9])'
+    score: 0.9
+    examples:
+      match:
+        - text: "Dossier suivi par AGT-00412 depuis mars"
+          value: AGT-00412
+      no_match:
+        - "AGT-12 est incomplet"
+
+  # Numéro de dossier client : 2 lettres d'agence + 8 chiffres, seulement près de « dossier » / « client »
+  - id: dossier_client
+    entity_type: DOSSIER_CLIENT
+    label: Numéro de dossier client
+    redaction_label: DOSSIER
+    severity: medium
+    pattern: '(?<![A-Z0-9])(?P<value>[A-Z]{2}\d{8})(?![0-9])'
+    score: 0.7
+    context:
+      positive:          # mots qui doivent apparaître juste avant (ou juste après) le numéro
+        - dossier
+        - client
+        - compte
+      required: true     # sans un de ces mots à proximité, rien n'est détecté
+    examples:
+      match:
+        - text: "Le dossier client YD20240117 est en retard"
+          value: YD20240117
+      no_match:
+        - "Référence produit YD20240117 au catalogue"

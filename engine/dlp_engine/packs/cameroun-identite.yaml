@@ -1,0 +1,56 @@
+# Pack de règles DaLoP IA — Identité Cameroun
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Format et règles de contribution : voir README.md dans ce dossier.
+
+id: cameroun-identite
+name: Identité Cameroun
+version: 1.0.0
+description: Numéro d'identifiant unique (NIU) des contribuables et numéro de carte nationale d'identité (CNI). Formats à confirmer sur des documents réels anonymisés.
+maintainers:
+- PsikaLab
+recognizers:
+- id: cm_niu
+  entity_type: CM_NIU
+  label: NIU (numéro d'identifiant unique)
+  pattern: (?<![0-9A-Za-z])(?P<value>[A-Z]\d{12}[A-Z])(?![0-9A-Za-z])
+  score: 0.55
+  context:
+    positive:
+    - niu
+    - identifiant unique
+    - contribuable
+    - taxpayer
+    - tin
+    - impôts
+    boost: 0.35
+  examples:
+    match:
+    - text: 'NIU : M051200012345A'
+      value: M051200012345A
+    no_match:
+    - Code M0512A
+- id: cm_cni
+  entity_type: CM_CNI
+  label: Numéro de CNI
+  pattern: (?<![0-9])(?P<value>\d{9,10})(?![0-9])
+  score: 0.8
+  context:
+    positive:
+    - cni
+    - carte nationale
+    - carte d'identité
+    - carte d’identité
+    - pièce d'identité
+    - pièce d’identité
+    - national id
+    - id card
+    - identity card
+    - id number
+    required: true
+    boost: 0.1
+  examples:
+    match:
+    - text: CNI n° 112233445
+      value: '112233445'
+    no_match:
+    - Lot 112233445 livré

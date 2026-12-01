@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Catalogue des services d'IA repérés dans les journaux réseau (DNS, proxy, pare-feu) — DaLoP IA
+#
+# Un domaine correspond aussi à ses sous-domaines (claude.ai couvre www.claude.ai).
+# « couvert » = l'extension DaLoP IA protège ce site ; sinon il échappe au masquage.
+# Catégories : assistant, api, code, traduction, ecriture, transcription, image, recherche, plateforme.
+# Les domaines changent : signalez un oubli ou une erreur (CONTRIBUTING.md).
+version: 1.0.0
+services:
+  - {id: chatgpt, name: ChatGPT, vendor: OpenAI, category: assistant, covered: true, domains: [chatgpt.com, chat.openai.com]}
+  - {id: openai-api, name: API OpenAI, vendor: OpenAI, category: api, covered: false, domains: [api.openai.com]}
+  - {id: claude, name: Claude, vendor: Anthropic, category: assistant, covered: true, domains: [claude.ai]}
+  - {id: anthropic-api, name: API Anthropic, vendor: Anthropic, category: api, covered: false, domains: [api.anthropic.com]}
+  - {id: gemini, name: Gemini, vendor: Google, category: assistant, covered: true, domains: [gemini.google.com, bard.google.com]}
+  - {id: google-ai-studio, name: Google AI Studio, vendor: Google, category: api, covered: false, domains: [aistudio.google.com, generativelanguage.googleapis.com]}
+  - {id: copilot, name: Microsoft Copilot, vendor: Microsoft, category: assistant, covered: true, domains: [copilot.microsoft.com]}
+  - {id: mistral, name: Le Chat, vendor: Mistral AI, category: assistant, covered: true, domains: [chat.mistral.ai]}
+  - {id: mistral-api, name: API Mistral, vendor: Mistral AI, category: api, covered: false, domains: [api.mistral.ai]}
+  - {id: deepseek, name: DeepSeek, vendor: DeepSeek, category: assistant, covered: true, domains: [chat.deepseek.com]}
+  - {id: deepseek-api, name: API DeepSeek, vendor: DeepSeek, category: api, covered: false, domains: [api.deepseek.com]}
+  - {id: perplexity, name: Perplexity, vendor: Perplexity, category: recherche, covered: true, domains: [perplexity.ai]}
+  - {id: poe, name: Poe, vendor: Quora, category: assistant, covered: true, domains: [poe.com]}
+  - {id: meta-ai, name: Meta AI, vendor: Meta, category: assistant, covered: false, domains: [meta.ai]}
+  - {id: grok, name: Grok, vendor: xAI, category: assistant, covered: false, domains: [grok.com, api.x.ai]}
+  - {id: qwen, name: Qwen Chat, vendor: Alibaba, category: assistant, covered: false, domains: [chat.qwen.ai]}
+  - {id: kimi, name: Kimi, vendor: Moonshot AI, category: assistant, covered: false, domains: [kimi.com, kimi.moonshot.cn]}
+  - {id: you, name: You.com, vendor: You.com, category: recherche, covered: false, domains: [you.com]}
+  - {id: phind, name: Phind, vendor: Phind, category: code, covered: false, domains: [phind.com]}
+  - {id: character-ai, name: Character.AI, vendor: Character.AI, category: assistant, covered: false, domains: [character.ai]}
+  - {id: huggingface, name: Hugging Face, vendor: Hugging Face, category: plateforme, covered: false, domains: [huggingface.co, hf.co]}
+  - {id: github-copilot, name: GitHub Copilot, vendor: GitHub, category: code, covered: false, domains: [api.githubcopilot.com, copilot-proxy.githubusercontent.com]}
+  - {id: cursor, name: Cursor, vendor: Anysphere, category: code, covered: false, domains: [cursor.sh, cursor.com]}
+  - {id: windsurf, name: Windsurf (Codeium), vendor: Codeium, category: code, covered: false, domains: [codeium.com, windsurf.com]}
+  - {id: deepl, name: DeepL, vendor: DeepL, category: traduction, covered: false, domains: [deepl.com]}
+  - {id: grammarly, name: Grammarly, vendor: Grammarly, category: ecriture, covered: false, domains: [grammarly.com, grammarly.io]}
+  - {id: otter, name: Otter.ai, vendor: Otter.ai, category: transcription, covered: false, domains: [otter.ai]}
+  - {id: midjourney, name: Midjourney, vendor: Midjourney, category: image, covered: false, domains: [midjourney.com]}

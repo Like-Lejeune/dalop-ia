@@ -1,0 +1,5 @@
+# Les scripts Bash doivent garder des fins de ligne Unix, même extraits sous Windows
+# (sinon « bad interpreter » sur le VPS).
+*.sh   text eol=lf
+# Scripts PowerShell : fins de ligne Windows.
+*.ps1  text eol=crlf

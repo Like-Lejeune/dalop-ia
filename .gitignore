@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.env
+data/
+results/
+*.onnx
+
+# Déploiement local
+deploy/local/.run/
+
+# Packs de règles propres à votre organisation : ils restent chez vous
+deploy/local/regles/*.yaml
+deploy/local/regles/*.yml
+
+# Serveur : secrets et certificats restent chez vous
+deploy/serveur/.env
+deploy/serveur/certificats/*
+!deploy/serveur/certificats/.gitkeep
+deploy/serveur/regles/*.yaml
+
+# VPS et livraisons
+.env.production
+vps/sauvegarde.log
+vps/regles/*.yaml
+a_ranger/
+.venv-ml/
+resultats/
+
+# Clés privées de signature : jamais dans le dépôt
+*.key

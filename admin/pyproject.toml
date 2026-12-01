@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dalop-admin"
+version = "0.1.0"
+description = "Console d'administration : analyse visuelle des événements de DaLoP IA"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "PsikaLab" }]
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["dlp_admin*"]
+
+[tool.setuptools.package-data]
+dlp_admin = ["static/*", "catalogue/*.yaml"]

@@ -1,0 +1,61 @@
+# Pack de règles DaLoP IA — Mobile money Cameroun
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Format et règles de contribution : voir README.md dans ce dossier.
+
+id: cameroun-mobile-money
+name: Mobile money Cameroun
+version: 1.0.0
+description: Numéros mobiles camerounais utilisés pour MTN Mobile Money et Orange Money, avec indication de l'opérateur probable. Préfixes à tenir à jour.
+maintainers:
+- PsikaLab
+recognizers:
+- id: cm_phone
+  entity_type: CM_PHONE
+  label: Numéro mobile (MTN, Orange, Nexttel)
+  pattern: (?<![0-9+])(?P<value>(?:(?:(?:\+|00)\s?)?237[\s.\-]?)?6(?:[\s.\-]?\d){8})(?![0-9])
+  score: 0.75
+  validator: cm_mobile
+  detail: cm_mobile_operator
+  context:
+    positive:
+    - tel
+    - tél
+    - téléphone
+    - telephone
+    - phone
+    - appel
+    - appelle
+    - whatsapp
+    - momo
+    - mobile money
+    - orange money
+    - 'om '
+    - mtn
+    - joindre
+    - contact
+    - call
+    - numéro de téléphone
+    - number
+    negative:
+    - commande
+    - facture
+    - réf
+    - ref
+    - dossier
+    - matricule
+    - ticket
+    - colis
+    - suivi
+    - cni
+    - carte nationale
+    - invoice
+    - order
+  examples:
+    match:
+    - text: Appelle-moi au +237 677 12 34 56 stp
+      value: +237 677 12 34 56
+    - text: 'Tél : 655-12-34-56'
+      value: 655-12-34-56
+    no_match:
+    - Votre commande n° 612345678 est expédiée
+    - 'Tél : 622 12 34 56'

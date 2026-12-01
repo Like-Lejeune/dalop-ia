@@ -1,0 +1,31 @@
+{
+    "name": "psikalab/dalop-sdk",
+    "description": "SDK PHP de DaLoP IA : détecter et masquer les données sensibles avant un appel à une IA",
+    "type": "library",
+    "license": "AGPL-3.0-or-later",
+    "authors": [{"name": "PsikaLab"}],
+    "homepage": "https://psikalab.space",
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "laravel/framework": "Intégration Laravel : fournisseur de service, façade Dlp et config/dlp.php"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dlp\\Sdk\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Dlp\\Sdk\\Laravel\\DlpServiceProvider"],
+            "aliases": {"Dlp": "Dlp\\Sdk\\Laravel\\Facades\\Dlp"}
+        }
+    },
+    "scripts": {
+        "test": "php tests/run.php"
+    }
+}

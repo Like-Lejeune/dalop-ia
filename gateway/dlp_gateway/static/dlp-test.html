@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page d'essai — DaLoP IA</title>
+<style>
+  :root { color-scheme: light dark; --b: rgba(127,127,127,.35); }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 860px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .note { color: #777; margin: 0 0 24px; }
+  section { border: 1px solid var(--b); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; align-items: flex-end; }
+  textarea, .ProseMirror { flex: 1; min-height: 56px; border: 1px solid var(--b); border-radius: 10px; padding: 10px; font: inherit; }
+  .ProseMirror:empty::before { content: attr(data-placeholder); color: #999; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 16px; background: #257de0; color: #fff; cursor: pointer; }
+  .log { margin-top: 10px; font-size: 14px; color: #555; }
+  .log p { margin: 4px 0; padding: 6px 10px; border-radius: 8px; background: rgba(127,127,127,.12); }
+  .examples li { margin: 4px 0; }
+  code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Page d'essai de DaLoP IA</h1>
+<p class="note">Cette page imite l'interface d'un assistant d'IA. Rien n'est envoyé à un vrai service :
+les messages restent dans la page. Chaque ligne « Reçu par l'assistant » montre exactement ce que
+l'assistant aurait reçu. En mode masquage, les données sensibles y apparaissent sous forme de jetons
+(<code>[TELEPHONE_1]</code>…) ; en mode observation, le texte part tel quel et une notification s'affiche.</p>
+
+<section>
+  <h2>Exemples à copier</h2>
+  <ul class="examples">
+    <li>Rappelle Mme Ngono au <code>+237 699 12 34 56</code> pour son virement de <code>2 500 000 FCFA</code></li>
+    <li>Pourquoi ma clé <code>AKIAIOSFODNN7EXAMPLE</code> ne marche pas ?</li>
+    <li>Écris à <code>a.ngono@mboa-test.cm</code> au sujet de la carte <code>4111 1111 1111 1111</code></li>
+    <li>Résume la stratégie marketing 2027 (aucune donnée sensible)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Style ChatGPT (zone de texte)</h2>
+  <form class="row" id="form-a">
+    <textarea id="prompt-textarea" placeholder="Envoyer un message" rows="2"></textarea>
+    <button type="submit" data-testid="send-button" aria-label="Envoyer le message">Envoyer</button>
+  </form>
+  <div class="log" id="log-a"></div>
+</section>
+
+<section>
+  <h2>Style Claude (éditeur riche)</h2>
+  <div class="row">
+    <div class="ProseMirror" contenteditable="true" role="textbox" aria-multiline="true"
+         data-placeholder="Comment puis-je vous aider ?"></div>
+    <button type="button" id="send-b" aria-label="Send message">Envoyer</button>
+  </div>
+  <div class="log" id="log-b"></div>
+</section>
+
+<script>
+  function post(log, text) {
+    if (!text.trim()) return;
+    const p = document.createElement("p");
+    p.textContent = "Reçu par l'assistant : " + text;
+    log.prepend(p);
+  }
+  const ta = document.getElementById("prompt-textarea");
+  document.getElementById("form-a").addEventListener("submit", (e) => {
+    e.preventDefault(); post(document.getElementById("log-a"), ta.value); ta.value = "";
+  });
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("form-a").requestSubmit(); }
+  });
+  const pm = document.querySelector(".ProseMirror");
+  function sendB() { post(document.getElementById("log-b"), pm.innerText); pm.textContent = ""; }
+  document.getElementById("send-b").addEventListener("click", sendB);
+  pm.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendB(); } });
+</script>
+</body>
+</html>

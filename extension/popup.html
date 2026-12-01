@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header>
+    <img src="icons/icon32.png" alt="" width="20" height="20">
+    <strong>DaLoP IA</strong>
+    <span class="pill" id="mode">…</span>
+  </header>
+  <p class="status" id="status"><span class="dot"></span><span id="status-text">Vérification…</span></p>
+
+  <div class="stats">
+    <div><span class="num" id="scanned">0</span><span class="lbl">messages analysés aujourd'hui</span></div>
+    <div><span class="num" id="flagged">0</span><span class="lbl">avec données sensibles</span></div>
+    <div><span class="num" id="masked">0</span><span class="lbl">masqués avant l'envoi</span></div>
+  </div>
+
+  <h2>Dernières détections</h2>
+  <ul id="recent" class="recent"></ul>
+  <p class="empty" id="empty">Aucune détection aujourd'hui.</p>
+
+  <footer>
+    <a href="#" id="open-transparency">Ce qui est contrôlé</a>
+    <a href="#" id="open-console">Console</a>
+    <a href="#" id="open-options">Réglages</a>
+    <a href="#" id="reset">Remettre à zéro</a>
+  </footer>
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

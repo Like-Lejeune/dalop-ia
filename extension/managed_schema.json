@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "gatewayUrl": {
+      "title": "Adresse de la passerelle DaLoP IA",
+      "description": "Ex. https://dalop.intranet.example. Une adresse hors du poste doit être en HTTPS.",
+      "type": "string"
+    },
+    "token": {
+      "title": "Jeton de l'extension (DLP_EXTENSION_TOKEN)",
+      "type": "string"
+    },
+    "consoleUrl": {
+      "title": "Adresse de la console",
+      "type": "string"
+    },
+    "failMode": {
+      "title": "Si la passerelle ne répond pas",
+      "description": "open : le message part (essai) ; closed : l'envoi est bloqué.",
+      "type": "string",
+      "enum": ["open", "closed"]
+    },
+    "notify": {
+      "title": "Afficher les notifications",
+      "type": "boolean"
+    }
+  }
+}

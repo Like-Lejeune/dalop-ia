@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dalop-sdk"
+version = "0.1.0"
+description = "SDK Python : détecter et masquer les données sensibles avant un appel à une IA"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "PsikaLab" }]
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["dlp_sdk*"]

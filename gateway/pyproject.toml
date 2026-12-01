@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dalop-gateway"
+version = "0.1.0"
+description = "Passerelle LLM (OpenAI, Anthropic) avec masquage réversible des données sensibles"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "PsikaLab" }]
+requires-python = ">=3.11"
+# Le moteur s'installe à part : pip install -e "engine[api]"
+dependencies = ["dalop-engine", "fastapi>=0.110", "uvicorn[standard]>=0.29", "httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["dlp_gateway*"]
+
+[tool.setuptools.package-data]
+dlp_gateway = ["static/*"]

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dalop-engine"
+version = "0.1.0"
+description = "Moteur de détection de données sensibles avant envoi aux outils d'IA"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "PsikaLab" }]
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6", "cryptography>=42"]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "pydantic>=2.6"]
+ner = ["gliner>=0.2.13", "onnxruntime>=1.17"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["dlp_engine*"]
+
+[tool.setuptools.package-data]
+dlp_engine = ["packs/*.yaml", "packs/README.md"]

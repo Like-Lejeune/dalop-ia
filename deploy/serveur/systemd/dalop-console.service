@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# DaLoP IA — Console d'administration
+# Installation : voir deploy/serveur/README.md (sudo ./installer-linux.sh)
+[Unit]
+Description=DaLoP IA — Console d'administration
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dalop
+Group=dalop
+EnvironmentFile=/etc/dalop-ia/dalop.env
+WorkingDirectory=/var/lib/dalop-ia
+ExecStart=/opt/dalop-ia/venv/bin/uvicorn dlp_admin.app:create_app --factory --host 127.0.0.1 --port 8070 --proxy-headers
+Restart=on-failure
+RestartSec=5
+# Durcissement : le service ne voit que ses propres données
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/dalop-ia
+ReadOnlyPaths=/etc/dalop-ia
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target

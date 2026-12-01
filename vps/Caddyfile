@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Utilisé seulement quand les ports 80/443 du VPS sont libres (profil « caddy » de compose.yml).
+# Sinon, deployer.sh configure le nginx déjà présent (voir nginx-dalop.conf.modele).
+{
+	admin off
+}
+
+(securite) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+}
+
+{$DALOP_DOMAIN} {
+	import securite
+	reverse_proxy passerelle:8090 {
+		flush_interval -1
+	}
+}
+
+{$CONSOLE_DOMAIN} {
+	import securite
+	@refuse not remote_ip {$CONSOLE_ALLOW_IPS}
+	respond @refuse "Accès réservé." 403
+	reverse_proxy console:8070
+}

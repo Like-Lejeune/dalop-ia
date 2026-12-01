@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DaLoP IA — Analyse des données envoyées aux outils d'IA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="page viz-root">
+  <header class="top">
+    <div>
+      <h1>DaLoP IA <span class="edition">console simple</span></h1>
+      <p class="sub">Données sensibles détectées dans les requêtes envoyées aux outils d'IA</p>
+    </div>
+    <div class="meta">
+      <span id="updated">Chargement…</span>
+      <label class="toggle"><input type="checkbox" id="auto" checked> Actualiser toutes les 15 s</label>
+    </div>
+  </header>
+
+  <nav class="filters" aria-label="Filtres">
+    <div class="seg" role="radiogroup" aria-label="Période">
+      <button type="button" data-period="24h" role="radio">24 h</button>
+      <button type="button" data-period="7d" role="radio">7 jours</button>
+      <button type="button" data-period="30d" role="radio">30 jours</button>
+      <button type="button" data-period="all" role="radio">Tout</button>
+    </div>
+    <label>Application <select id="f-app"><option value="">Toutes</option></select></label>
+    <label>Fournisseur <select id="f-provider"><option value="">Tous</option></select></label>
+    <label>Action <select id="f-action"><option value="">Toutes</option></select></label>
+  </nav>
+
+  <div id="error" class="banner" hidden></div>
+
+  <main id="content">
+    <section class="kpis" aria-label="Indicateurs">
+      <div class="tile"><div class="label">Requêtes analysées</div><div class="value" id="k-total">–</div><div class="delta" id="k-total-d"></div></div>
+      <div class="tile"><div class="label">Avec données sensibles</div><div class="value" id="k-sens">–</div><div class="delta" id="k-sens-d"></div></div>
+      <div class="tile"><div class="label">Masquées puis envoyées</div><div class="value" id="k-redact">–</div><div class="delta" id="k-redact-d"></div></div>
+      <div class="tile"><div class="label">Bloquées</div><div class="value" id="k-block">–</div><div class="delta" id="k-block-d"></div></div>
+      <div class="tile"><div class="label">Temps d'analyse (p95)</div><div class="value" id="k-lat">–</div><div class="delta" id="k-lat-d"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Activité</h2><p class="sub" id="activity-sub"></p></div>
+        <ul class="legend" id="activity-legend"></ul>
+      </div>
+      <div class="chart" id="activity-chart"></div>
+      <details><summary>Voir les données</summary><div class="table-wrap" id="activity-table"></div></details>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><div><h2>Données détectées</h2><p class="sub">Nombre d'occurrences par type</p></div></div>
+        <div class="chart" id="types-chart"></div>
+        <details><summary>Voir les données</summary><div class="table-wrap" id="types-table"></div></details>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Par application</h2><p class="sub">Requêtes par action</p></div>
+          <ul class="legend" id="apps-legend"></ul>
+        </div>
+        <div class="chart" id="apps-chart"></div>
+        <details><summary>Voir les données</summary><div class="table-wrap" id="apps-table"></div></details>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><div><h2>Utilisateurs à surveiller</h2>
+          <p class="sub">Identifiants pseudonymisés · classés par requêtes bloquées</p></div></div>
+        <div class="table-wrap" id="users-table"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Derniers événements</h2><p class="sub">Métadonnées uniquement, jamais le contenu</p></div></div>
+        <div class="table-wrap scroll" id="events-table"></div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><div><h2>Outils d'IA repérés sur le réseau</h2>
+          <p class="sub" id="discovery-sub">D'après les journaux DNS, proxy ou pare-feu</p></div></div>
+        <div class="table-wrap" id="discovery-table"></div>
+        <div id="discovery-review"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Postes équipés</h2>
+          <p class="sub" id="devices-sub">Signal de présence de l'extension, toutes les 5 minutes</p></div></div>
+        <div class="table-wrap scroll" id="devices-table"></div>
+      </section>
+    </div>
+
+    <p class="foot" id="source"></p>
+  </main>
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Installer moteur, passerelle, console et SDK Python
+        run: pip install -e "engine[api,dev]" -e gateway -e sdks/python -e "admin[dev]"
+      - name: Tests
+        run: python -m pytest
+      - name: Banc d'essai (couche 1)
+        run: |
+          python -m ml.synthetic.generate --n 2000 --seed 42 --out-dir data/synth
+          python -m ml.eval.benchmark --data data/synth/test.jsonl --detector rules --out results/rules.json
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: benchmark-rules
+          path: results/rules.json
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier la syntaxe des scripts et le manifeste
+        run: |
+          for f in extension/*.js admin/dlp_admin/static/app.js; do node --check "$f"; done
+          python -c "import json; json.load(open('extension/manifest.json'))"
+
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: curl, mbstring
+      - name: Lancer le moteur
+        run: |
+          pip install -e "engine[api]"
+          (cd engine && uvicorn dlp_engine.api.main:app --port 8080 &)
+          sleep 5
+      - name: Tests SDK PHP (unitaires + moteur réel)
+        run: DLP_URL=http://localhost:8080 php sdks/php/tests/run.php
+
+  # Exécute les vrais scripts de déploiement local, comme sur un poste de développement.
+  deploy-local:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, script: "./deploy/local/deploy.sh --skip-tests --with-admin", stop: "./deploy/local/stop.sh", shell: bash }
+          - { os: windows-latest, script: ".\\deploy\\local\\deploy.ps1 -SkipTests -WithAdmin", stop: ".\\deploy\\local\\stop.ps1", shell: powershell }  # Windows PowerShell 5.1
+          - { os: windows-latest, script: ".\\deploy\\local\\deploy.ps1 -SkipTests -WithAdmin", stop: ".\\deploy\\local\\stop.ps1", shell: pwsh }        # PowerShell 7
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Déploiement local + tests de fumée
+        run: ${{ matrix.script }}
+      - name: Arrêt
+        if: always()
+        run: ${{ matrix.stop }}
+      - name: Journaux en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-logs-${{ matrix.os }}-${{ matrix.shell }}
+          path: deploy/local/.run/logs/

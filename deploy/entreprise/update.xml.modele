@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Manifeste de mise à jour de l'extension DaLoP IA, à publier sur un serveur interne en HTTPS.
+     Remplacez ID_EXTENSION, l'adresse du fichier .crx et la version (celle de manifest.json). -->
+<gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>
+  <app appid='ID_EXTENSION'>
+    <updatecheck codebase='https://intranet.example/dalop/dalop-ia.crx' version='0.2.0' />
+  </app>
+</gupdate>

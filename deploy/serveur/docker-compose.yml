@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# DaLoP IA sur un serveur du réseau interne, derrière Caddy (HTTPS).
+#   cp .env.serveur.exemple .env   # puis renseignez les valeurs
+#   docker compose up -d --build
+# Adresses : https://DALOP_HOST (passerelle, extension, transparence)
+#            https://DALOP_HOST:8443 (console)   https://DALOP_HOST:8444 (moteur, pour les SDK)
+name: dalop-ia
+
+x-dalop: &dalop
+  build:
+    context: ../..
+    dockerfile: deploy/serveur/Dockerfile
+  image: dalop-ia:local
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - donnees:/data
+    - ./regles:/regles:ro
+    - ./cles:/cles:ro
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  moteur:
+    <<: *dalop
+    command: ["uvicorn", "dlp_engine.api.main:app", "--host", "0.0.0.0", "--port", "8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 30s
+      timeout: 5s
+
+  passerelle:
+    <<: *dalop
+    command: ["uvicorn", "dlp_gateway.app:app", "--host", "0.0.0.0", "--port", "8090", "--proxy-headers"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health')"]
+      interval: 30s
+      timeout: 5s
+
+  console:
+    <<: *dalop
+    command: ["uvicorn", "dlp_admin.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8070", "--proxy-headers"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8070/health')"]
+      interval: 30s
+      timeout: 5s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["443:443", "8443:8443", "8444:8444"]
+    environment:
+      DALOP_HOST: ${DALOP_HOST:?indiquez DALOP_HOST dans .env}
+      DALOP_TLS: ${DALOP_TLS:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certificats:/certificats:ro
+      - caddy-donnees:/data
+    depends_on: [moteur, passerelle, console]
+
+volumes:
+  donnees:
+  caddy-donnees:

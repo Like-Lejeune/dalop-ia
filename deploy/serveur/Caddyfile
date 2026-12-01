@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HTTPS devant DaLoP IA. Par défaut (DALOP_TLS=internal), Caddy crée sa propre autorité de
+# certification : installez son certificat racine sur les postes (voir README.md). Pour utiliser
+# le certificat de votre autorité interne : DALOP_TLS="/certificats/dalop.crt /certificats/dalop.key".
+{
+	admin off
+	# Ne pas modifier le magasin de certificats du serveur : le certificat racine est
+	# distribué aux postes par GPO (voir README.md).
+	skip_install_trust
+}
+
+(securite) {
+	tls {$DALOP_TLS}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}
+
+# Passerelle : API d'IA, extension, écran de transparence
+{$DALOP_HOST}:443 {
+	import securite
+	reverse_proxy {$DALOP_UPSTREAM_PASSERELLE:passerelle:8090} {
+		flush_interval -1
+	}
+}
+
+# Console d'administration (réservez l'accès aux administrateurs au niveau du pare-feu)
+{$DALOP_HOST}:8443 {
+	import securite
+	reverse_proxy {$DALOP_UPSTREAM_CONSOLE:console:8070}
+}
+
+# Moteur, pour les applications qui utilisent les SDK
+{$DALOP_HOST}:8444 {
+	import securite
+	reverse_proxy {$DALOP_UPSTREAM_MOTEUR:moteur:8080}
+}

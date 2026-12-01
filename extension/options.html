@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages — DaLoP IA</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <main>
+    <h1><img src="icons/icon48.png" alt="" width="28" height="28"> Réglages de DaLoP IA</h1>
+    <p class="sub">Avant qu'un message parte vers un assistant d'IA, DaLoP IA le fait analyser par la passerelle
+      installée sur ce poste. En <strong>mode masquage</strong> (par défaut), les données sensibles sont remplacées
+      par des jetons comme <code>[TELEPHONE_1]</code> : l'assistant ne reçoit jamais les valeurs. En
+      <strong>mode observation</strong>, l'extension signale seulement. Le texte n'est ni stocké ni envoyé ailleurs.
+      Le mode est choisi par la passerelle (<code>DLP_BROWSER_MODE</code>).
+      <a href="#" id="open-transparency">Voir ce qui est contrôlé et ce qui ne l'est pas</a>.</p>
+
+    <p class="note" id="managed-note" hidden>Certains réglages sont imposés par votre organisation (stratégie de
+      groupe) : ils sont grisés et ne peuvent pas être modifiés ici.</p>
+    <form id="form">
+      <label>Adresse de la passerelle
+        <input id="gatewayUrl" type="url" required placeholder="http://127.0.0.1:8090">
+        <small>Locale (http://127.0.0.1:8090) ou distante en HTTPS (ex. https://dalop.psikalab.space) :
+          le navigateur vous demandera alors l'autorisation d'y envoyer vos messages.</small>
+      </label>
+      <label>Jeton de l'extension
+        <input id="token" type="password" required autocomplete="off" placeholder="valeur de DLP_EXTENSION_TOKEN">
+        <small>Le même que <code>DLP_EXTENSION_TOKEN</code> dans <code>deploy/local/.env</code> (affiché à la fin du déploiement).</small>
+      </label>
+      <label>Votre identifiant (facultatif)
+        <input id="user" type="text" autocomplete="off" placeholder="ex. prenom.nom">
+        <small>Pseudonymisé par la passerelle avant d'être écrit dans les événements.</small>
+      </label>
+      <label>Adresse de la console
+        <input id="consoleUrl" type="url" placeholder="http://127.0.0.1:8070">
+      </label>
+      <label class="check"><input id="notify" type="checkbox"> Afficher une notification quand des données sensibles sont masquées ou détectées</label>
+      <label class="check"><input id="scanPaste" type="checkbox"> Analyser aussi les textes collés (en plus des messages envoyés)</label>
+
+      <div class="actions">
+        <button type="submit">Enregistrer</button>
+        <button type="button" id="test" class="secondary">Tester la connexion</button>
+        <span id="result" role="status"></span>
+      </div>
+    </form>
+
+    <h2>Sites surveillés</h2>
+    <p class="sub">chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, copilot.microsoft.com, chat.mistral.ai,
+      chat.deepseek.com, perplexity.ai, poe.com — et la page d'essai de la passerelle (<code>/dlp-test/</code>).</p>
+  </main>
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

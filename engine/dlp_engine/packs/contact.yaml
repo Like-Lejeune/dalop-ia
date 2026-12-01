@@ -1,0 +1,22 @@
+# Pack de règles DaLoP IA — Coordonnées
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Format et règles de contribution : voir README.md dans ce dossier.
+
+id: contact
+name: Coordonnées
+version: 1.0.0
+description: Adresses e-mail.
+maintainers:
+- PsikaLab
+recognizers:
+- id: email
+  entity_type: EMAIL
+  label: Adresse e-mail
+  pattern: (?<![\w.+-])(?P<value>[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})(?![\w-])
+  score: 0.95
+  examples:
+    match:
+    - text: Écris à a.ngono@mboa-distribution.cm.
+      value: a.ngono@mboa-distribution.cm
+    no_match:
+    - Écris-moi demain
