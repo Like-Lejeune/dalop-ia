@@ -120,6 +120,39 @@ async function updateBadge(count) {
   await chrome.action.setBadgeText({ text: count ? String(count > 99 ? "99+" : count) : "" });
 }
 
+// -------------------------------------------------------- profils des sites d'IA
+// Sélecteurs de la zone de saisie et du bouton d'envoi, fournis par la passerelle (intégrés au
+// moteur ou venus d'un paquet signé). Gardés une heure ; sans passerelle, le dernier connu sert,
+// et à défaut la détection générique de content.js.
+const SITES_TTL = 3600000;
+async function siteProfiles(force) {
+  const { sites } = await chrome.storage.local.get("sites");
+  if (!force && sites && Date.now() - sites.at < SITES_TTL) return sites;
+  const settings = await dlpSettings();
+  if (!settings.token || !dlpGatewayAllowed(settings)) return sites || null;
+  try {
+    const r = await fetch(dlpBase(settings.gatewayUrl) + "/dlp/v1/browser/sites", {
+      headers: { "X-DLP-Extension-Token": settings.token }, cache: "no-store",
+    });
+    if (!r.ok) return sites || null;
+    const body = await r.json();
+    const fresh = { at: Date.now(), version: String(body.version || ""), source: String(body.source || ""),
+                    sites: body.sites && typeof body.sites === "object" ? body.sites : {} };
+    await chrome.storage.local.set({ sites: fresh });
+    return fresh;
+  } catch (e) {
+    return sites || null;
+  }
+}
+
+async function siteProfile(host) {
+  const all = await siteProfiles(false);
+  const p = all && all.sites ? all.sites[host] : null;
+  const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.length <= 200).slice(0, 12) : []);
+  return { profile: p ? { editeur: list(p.editeur), envoi: list(p.envoi) } : null,
+           version: all ? all.version : null, source: all && p ? all.source : null };
+}
+
 // Mode de la passerelle (mask / observe), gardé une minute pour ne pas l'interroger à chaque page.
 let modeCache = { mode: null, at: 0 };
 async function currentMode() {
@@ -150,6 +183,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message && message.type === "mode") {
     currentMode().then((mode) => sendResponse({ mode }));
+    return true;
+  }
+  if (message && message.type === "site-profile" && typeof message.host === "string") {
+    siteProfile(message.host).then(sendResponse);
+    return true;
+  }
+  if (message && message.type === "refresh-sites") {
+    siteProfiles(true).then((s) => sendResponse({ ok: Boolean(s) }));
     return true;
   }
   if (message && message.type === "health") {

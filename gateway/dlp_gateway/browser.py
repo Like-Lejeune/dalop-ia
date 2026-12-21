@@ -9,6 +9,11 @@ POST /dlp/v1/browser/inspect
     oblige le navigateur à une vérification CORS que la passerelle n'accorde pas, donc une
     page web ordinaire ne peut pas appeler cette route ; seule l'extension le peut.
 
+GET /dlp/v1/browser/sites
+    Profils des sites d'IA (sélecteurs de la zone de saisie et du bouton d'envoi). Intégrés au
+    moteur, remplaçables par un paquet signé : quand un site change sa page, les postes se
+    corrigent sans nouvelle version de l'extension. Protégée par le même jeton.
+
 GET /dlp-test/
     Page d'essai qui imite l'interface d'un assistant d'IA, pour essayer l'extension sans
     envoyer de données à un vrai service.
@@ -29,6 +34,7 @@ from starlette.concurrency import run_in_threadpool
 
 from dlp_engine.models import label_of
 from dlp_engine.redaction import RedactionSession
+from dlp_engine import sites_ia
 
 from . import events
 from .config import Settings
@@ -138,6 +144,13 @@ def register_browser_routes(app: FastAPI, settings: Settings) -> None:
             max_severity=ordered[0].severity.value if ordered else None,
             latency_ms=round(latency, 2),
         )
+
+    @app.get("/dlp/v1/browser/sites")
+    def browser_sites(x_dlp_extension_token: str | None = Header(default=None)) -> dict:
+        """Profils des sites d'IA pour l'extension (données uniquement, jamais de code)."""
+        check_token(x_dlp_extension_token)
+        profils = sites_ia.charger()
+        return {"version": profils["version"], "source": profils["source"], "sites": profils["sites"]}
 
     @app.get("/dlp-test/", include_in_schema=False)
     def test_page() -> FileResponse:

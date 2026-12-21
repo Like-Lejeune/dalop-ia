@@ -44,6 +44,28 @@ accessible depuis la fenêtre de l'extension (« Ce qui est contrôlé »).
 - Suivez le tout dans la console : http://127.0.0.1:8070 (application « navigateur »,
   fournisseur = le site, décision « masqué »).
 
+## Diagnostic sur un vrai site
+
+1. Sur le site d'IA (claude.ai, chatgpt.com…), envoyez un **faux** exemple :
+   « Appelle-moi au 699 12 34 56 ».
+2. Cliquez sur l'icône DaLoP IA, puis **Lancer le diagnostic**.
+3. Chaque étape s'affiche : zone de saisie trouvée, bouton d'envoi, envoi intercepté, analyse,
+   remplacement du texte, relance, envoi confirmé (le site a vidé la zone de saisie).
+4. En cas d'échec, **Copier le rapport** et envoyez-le à PsikaLab.
+
+Le rapport ne contient **jamais** le texte saisi : seulement le site, la nature de la zone de
+saisie (« éditeur riche (ProseMirror) »), le libellé du bouton d'envoi tel que le site l'affiche
+et le résultat de chaque étape.
+
+## Profils des sites
+
+Pour chaque site d'IA, un **profil** donne les sélecteurs CSS de la zone de saisie et du bouton
+d'envoi (`engine/dlp_engine/sites_ia.yaml`). L'extension le reçoit de la passerelle
+(`GET /dlp/v1/browser/sites`, gardé une heure) et l'essaie en premier ; sinon elle retombe sur
+sa détection générique. Quand un site change sa page, PsikaLab publie un **paquet signé** qui
+remplace le profil de ce site (`python -m dlp_engine.paquets construire --sites sites.yaml …`) :
+les postes se corrigent sans nouvelle version de l'extension.
+
 ## En entreprise
 
 L'extension peut être **imposée** par stratégie de groupe ou Intune : installation forcée,
@@ -68,9 +90,9 @@ de site visité) ; la console signale les postes silencieux. Voir
 
 ## Limites
 
-- Les sites d'IA changent souvent leur interface. La détection est générique (zones de saisie,
-  éditeurs riches, boutons d'envoi) mais un envoi peut échapper à la capture : signalez les
-  cas observés. Testée sur la page d'essai ; à vérifier site par site.
+- Les sites d'IA changent souvent leur interface. Les profils intégrés suivent leur structure
+  connue et ont été vérifiés sur des pages d'essai qui l'imitent, **pas encore sur les vrais
+  sites** : utilisez le diagnostic ci-dessus et signalez les échecs.
 - Les fichiers joints ne sont pas encore analysés, seulement le texte du message (et les
   collages, en signalement, si l'option est cochée).
 - Passerelle locale uniquement (127.0.0.1 / localhost). Le déploiement en entreprise passera
@@ -83,7 +105,7 @@ de site visité) ; la console signale les postes silencieux. Voir
 | `manifest.json` | Déclaration de l'extension (Manifest V3), sites concernés, permissions |
 | `content.js` | Injecté dans les sites d'IA : retient l'envoi, remplace le texte, relance, notifie |
 | `background.js` | Service worker : appelle la passerelle, connaît le mode, tient les compteurs |
-| `popup.html/js` | Fenêtre de l'icône : mode, état, compteurs du jour, lien vers la transparence |
+| `popup.html/js` | Fenêtre de l'icône : mode, état, compteurs du jour, diagnostic de l'onglet, lien vers la transparence |
 | `options.html/js` | Réglages : passerelle, jeton, identifiant, notifications |
 | `shared.js`, `ui.css`, `icons/` | Réglages partagés, styles, icônes |
 
