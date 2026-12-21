@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produit — DaLoP IA</title>
+<meta name="claude:search" content="Site vitrine bilingue de DaLoP IA, un produit de PsikaLab qui masque les données sensibles avant leur envoi aux assistants d'IA. On y découvre le fonctionnement, la sécurité, les offres et un formulaire pour demander un diagnostic. Charte ivoire, encre et ocre avec une barre de masquage, façon page d'accueil de logiciel B2B.">
+<meta name="description" content="Extension navigateur, passerelle locale et console : comment DaLoP IA protège les données envoyées aux assistants d'IA.">
+<meta name="theme-color" content="#14161A">
+<meta property="og:title" content="Produit — DaLoP IA">
+<meta property="og:description" content="Extension navigateur, passerelle locale et console : comment DaLoP IA protège les données envoyées aux assistants d'IA.">
+<meta property="og:image" content="assets/img/signe-128.png">
+<link rel="alternate" hreflang="en" href="en/product.html">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" href="assets/img/signe.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/SpaceGrotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/logo-sombre.svg" alt="DaLoP IA, accueil" width="170" height="34"></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="nav" id="nav" aria-label="Navigation">
+   <a href="produit.html" aria-current="page">Produit</a><a href="securite.html">Sécurité</a><a href="offres.html">Offres</a><a href="a-propos.html">À propos</a>
+   <a class="lang" href="en/product.html" hreflang="en" lang="en" aria-label="English version">EN</a>
+   <a class="btn btn--main" href="contact.html">Demander un diagnostic</a>
+  </nav>
+ </div>
+</header>
+<main id="contenu">
+<section class="page-head"><div class="wrap"><span class="kicker">Produit</span><h1>Une extension, une passerelle, une console.</h1><p class="lead">Trois pièces qui s'installent chez vous et travaillent ensemble. Rien ne dépend d'un service extérieur.</p></div></section>
+<section class="section section--sand"><div class="wrap grid g3">
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3a2 2 0 1 0 4 0h1v6h-3a2 2 0 1 0 0 4h3v3H4V4h5z"/></svg></span><h3>Extension navigateur</h3><p>Pour Chrome et Edge. Elle intercepte l'envoi sur ChatGPT, Claude, Gemini, Copilot, Mistral, DeepSeek, Perplexity et Poe, par la touche Entrée comme par le bouton, dans une zone de texte ou un éditeur riche.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="7" rx="1.5"/><rect x="4" y="13.5" width="16" height="7" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg></span><h3>Passerelle</h3><p>Le cœur du produit, sur vos serveurs (Linux, Windows Server ou Docker). Elle analyse le texte, remplace les valeurs par des jetons et ne garde que des métadonnées.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg></span><h3>Console</h3><p>Pour la DSI et la conformité : volume de requêtes à risque, types de données, utilisateurs pseudonymisés, outils d'IA repérés, postes silencieux.</p></div>
+</div></section>
+<section class="section"><div class="wrap split">
+ <div class="prose"><h2>La détection en trois couches</h2>
+  <p>1. <b>Règles vérifiées</b> : chaque motif est contrôlé (clé du RIB, algorithme de Luhn, formats d'opérateurs) pour éviter les fausses alertes.</p>
+  <p>2. <b>Nombres écrits en lettres</b> : « six neuf neuf, douze, trente-quatre… » est relu comme un numéro, en français et en anglais.</p>
+  <p>3. <b>IA locale</b> : un modèle compact pour les noms et les adresses, qui tourne chez vous. <span class="badge">en test</span></p>
+  <p>Les règles sont organisées en <b>packs</b> par domaine (identité, finance, mobile money, secrets) et activées par profil : une microfinance et une clinique n'ont pas les mêmes besoins.</p></div>
+ <div class="prose"><h2>Deux modes, un comportement prévisible</h2>
+  <p><b>Observation</b> : DaLoP IA mesure sans rien modifier. Idéal pour commencer et pour le diagnostic.</p>
+  <p><b>Masquage</b> : les valeurs sensibles sont remplacées avant l'envoi, l'employé est prévenu par une notification.</p>
+  <p><b>Si la passerelle ne répond pas</b>, vous choisissez : laisser passer avec un avertissement, ou bloquer l'envoi.</p>
+  <p><b>Pour vos propres applications</b>, la passerelle se place devant les API d'OpenAI et d'Anthropic et masque de la même façon.</p></div>
+</div></section>
+<section class="section section--ink"><div class="wrap">
+ <div class="head"><span class="kicker">Shadow IA</span><h2>Savoir quels outils d'IA sont utilisés.</h2><p class="lead">La console lit les journaux de votre proxy ou de votre DNS et repère une trentaine de services d'IA, y compris ceux que l'extension ne couvre pas encore. Les postes sont pseudonymisés.</p></div>
+</div></section>
+<section class="section"><div class="wrap grid g3">
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><h3>Déploiement en entreprise</h3><p>Extension imposée par stratégie de groupe ou Intune, réglages verrouillés, passerelle en HTTPS sur le réseau interne, signal de présence des postes.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 3.5 7.5v9L12 21.2l8.5-4.7v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9.2"/></svg></span><h3>Mises à jour signées</h3><p>Règles, profils des sites d'IA et modèle arrivent en paquets signés. Votre serveur vérifie la signature avant d'installer, et peut revenir en arrière.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-5 4 5 4M15 8l5 4-5 4"/></svg></span><h3>Code ouvert</h3><p>Le socle est publié sous licence AGPL-3.0 : vos équipes et vos auditeurs peuvent vérifier ce qu'il fait. <a href="https://github.com/Like-Lejeune/dalop-ia">Voir sur GitHub</a></p></div>
+</div></section>
+<section class="section section--sand"><div class="wrap prose">
+ <h2>Ce qui n'est pas encore couvert</h2>
+ <p>Nous préférons le dire clairement :</p>
+ <ul><li>les fichiers joints (PDF, Excel) ne sont pas encore analysés ;</li><li>les applications d'IA de bureau et mobiles ne passent pas par l'extension : la console les repère, sans les masquer ;</li><li>l'IA locale pour les noms et adresses est en test ;</li><li>les sites d'IA changent souvent : leurs profils sont mis à jour par paquets signés.</li></ul>
+ <p><a class="btn btn--main" href="contact.html">Demander un diagnostic</a></p>
+</div></section>
+</main>
+<footer class="foot">
+ <div class="wrap">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <img src="assets/img/logo-sombre.svg" alt="DaLoP IA" width="160" height="32">
+   <p>Vos données restent chez vous, même quand vos équipes utilisent l'IA.</p>
+   <p>un produit PsikaLab</p>
+  </div>
+  <div><h3>Produit</h3><ul><li><a href="produit.html">Fonctionnement</a></li><li><a href="securite.html">Sécurité et transparence</a></li><li><a href="offres.html">Offres</a></li></ul></div>
+  <div><h3>PsikaLab</h3><ul><li><a href="a-propos.html">À propos</a></li><li><a href="contact.html">Contact</a></li><li><a href="confidentialite.html">Confidentialité</a></li><li><a href="mailto:contact@psikalab.space">contact@psikalab.space</a></li></ul></div>
+  <div><h3>Code ouvert</h3><p>Le socle est libre, sous licence AGPL-3.0.</p><p style="margin-top:8px"><a href="https://github.com/Like-Lejeune/dalop-ia">Voir le code sur GitHub</a></p></div>
+  <div class="legal"><span>© 2026 PsikaLab · Yaoundé, Cameroun</span><span>Ce site ne dépose aucun cookie et ne contient aucun traceur.</span></div>
+ </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
