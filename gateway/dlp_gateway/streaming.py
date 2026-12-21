@@ -18,8 +18,9 @@ from dlp_engine import RedactionSession
 
 from .inspection import restore_json as restore_strings
 
-_PARTIAL_TOKEN = re.compile(r"\[[A-Z]*(?:_\d*)?")
-MAX_TOKEN_LEN = 24
+# Début possible d'un jeton ou d'une variante ([Téléph, [TELEPHONE 1, [ RIB_) : gardé en réserve.
+_PARTIAL_TOKEN = re.compile(r"\[\s?(?:[A-Za-zÀ-ÿ]+(?:[_\s-][A-Za-zÀ-ÿ]*)*(?:[_\s-]?\d*)?\s?)?")
+MAX_TOKEN_LEN = 32
 
 
 class StreamRestorer:
