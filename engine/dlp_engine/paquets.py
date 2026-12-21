@@ -8,7 +8,8 @@ PsikaLab : le paquet descend, c'est tout.
 
     python -m dlp_engine.paquets cles DOSSIER                      paire de clés de l'éditeur (une fois)
     python -m dlp_engine.paquets construire --nom banque-cemac --version 2026.12.0 \\
-           --packs DOSSIER [--modele DOSSIER] [--mesures FICHIER.json] --cle editeur.key --sortie X.dalop
+           [--packs DOSSIER] [--modele DOSSIER] [--sites sites.yaml] [--mesures FICHIER.json]
+           --cle editeur.key --sortie X.dalop
     python -m dlp_engine.paquets verifier X.dalop                  signature, empreintes, packs
     python -m dlp_engine.paquets installer X.dalop                 vérifie, installe, active
     python -m dlp_engine.paquets retour                            revient à la version précédente
@@ -88,19 +89,29 @@ def _empreinte(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def construire(nom: str, version: str, packs: Path, cle: Path, sortie: Path,
-               modele: Path | None = None, mesures: Path | None = None, editeur: str = "PsikaLab") -> Path:
+def construire(nom: str, version: str, packs: Path | None, cle: Path, sortie: Path,
+               modele: Path | None = None, mesures: Path | None = None, editeur: str = "PsikaLab",
+               sites: Path | None = None) -> Path:
     from .layers.rules.detector import RulesDetector, check_examples
     from .layers.rules.packs import load_packs
 
     fichiers: dict[str, bytes] = {}
-    for f in sorted(packs.glob("*.yaml")):
+    for f in sorted(packs.glob("*.yaml")) if packs else []:
         fichiers[f"packs/{f.name}"] = f.read_bytes()
     if modele:
         for f in sorted(p for p in modele.rglob("*") if p.is_file()):
             fichiers[f"modeles/gliner/{f.relative_to(modele).as_posix()}"] = f.read_bytes()
+    if sites:
+        # Profils des sites d'IA pour l'extension : refusés à la construction s'ils sont invalides.
+        from .sites_ia import ProfilError, valider
+        import yaml
+        try:
+            valider(yaml.safe_load(sites.read_text(encoding="utf-8")) or {})
+        except (ProfilError, yaml.YAMLError) as exc:
+            raise PaquetError(f"Profils de sites invalides : {exc}") from exc
+        fichiers["sites/sites.yaml"] = sites.read_bytes()
     if not fichiers:
-        raise PaquetError("Paquet vide : ni pack ni modèle.")
+        raise PaquetError("Paquet vide : ni pack, ni modèle, ni profils de sites.")
     # Les packs doivent se charger et tenir leurs exemples avant d'être signés.
     if any(k.startswith("packs/") for k in fichiers):
         for pack in load_packs(include_builtin=False, bundle_dir=packs):
@@ -211,6 +222,12 @@ def installer(chemin: Path, dossier: Path | None = None, cles: Path | None = Non
         # Le moteur doit démarrer avec ces packs (exemples compris) avant qu'on bascule dessus.
         if (Path(tmp) / "packs").is_dir():
             RulesDetector(bundle_dir=str(Path(tmp) / "packs"))
+        if (Path(tmp) / "sites" / "sites.yaml").is_file():
+            from .sites_ia import ProfilError, _lire
+            try:
+                _lire(Path(tmp) / "sites" / "sites.yaml")
+            except (ProfilError, ValueError) as exc:
+                raise PaquetError(f"Profils de sites invalides : {exc}") from exc
         if cible.exists():
             shutil.rmtree(cible)
         cible.parent.mkdir(parents=True, exist_ok=True)
@@ -256,7 +273,8 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("cles"); s.add_argument("dossier", type=Path)
     s = sub.add_parser("construire")
     s.add_argument("--nom", required=True); s.add_argument("--version", required=True)
-    s.add_argument("--packs", type=Path, required=True); s.add_argument("--modele", type=Path)
+    s.add_argument("--packs", type=Path); s.add_argument("--modele", type=Path)
+    s.add_argument("--sites", type=Path, help="profils des sites d'IA (sites.yaml) pour l'extension")
     s.add_argument("--mesures", type=Path); s.add_argument("--cle", type=Path, required=True)
     s.add_argument("--sortie", type=Path, required=True)
     for nom in ("verifier", "installer"):
@@ -268,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
             prive, public = generer_cles(a.dossier)
             print(f"Clé privée : {prive} (à garder secrète, hors du dépôt)\nClé publique : {public} (à livrer aux clients)")
         elif a.cmd == "construire":
-            out = construire(a.nom, a.version, a.packs, a.cle, a.sortie, a.modele, a.mesures)
+            out = construire(a.nom, a.version, a.packs, a.cle, a.sortie, a.modele, a.mesures, sites=a.sites)
             print(f"Paquet signé : {out}")
         elif a.cmd == "verifier":
             m = verifier(a.paquet, a.cles)

@@ -130,3 +130,13 @@ def test_fail_mode_and_cors_for_managed_extension():
     assert pre.status_code == 200
     assert pre.headers["access-control-allow-origin"] == "chrome-extension://abcdefghijklmnopabcdefghijklmnop"
     assert "access-control-allow-origin" not in evil.headers
+
+
+def test_site_profiles_served_with_token_only():
+    with client() as c:
+        assert c.get("/dlp/v1/browser/sites").status_code == 401
+        r = c.get("/dlp/v1/browser/sites", headers={"X-DLP-Extension-Token": TOKEN})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["source"] in ("integre", "paquet")
+        assert body["sites"]["claude.ai"]["editeur"]

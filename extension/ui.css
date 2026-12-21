@@ -31,6 +31,13 @@ a:hover { text-decoration: underline; }
 .sev { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; background: #fbb315; }
 .sev.critical { background: #dc3c3d; } .sev.high { background: #f18a59; }
 .empty { color: var(--ink-2); margin: 6px 0; }
+.diag { list-style: none; margin: 6px 0; padding: 0; }
+.diag li { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.diag .ic { width: 16px; flex: none; font-weight: 700; text-align: center; }
+.diag .ok { color: var(--ok); } .diag .bad { color: var(--bad); } .diag .warn { color: var(--warn); }
+.diag .lib { color: var(--ink-2); }
+.diag-actions { display: flex; gap: 8px; margin: 6px 0; }
+.diag-actions button { padding: 6px 10px; font-size: 12px; }
 .popup footer { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; }
 
 /* Page de réglages */

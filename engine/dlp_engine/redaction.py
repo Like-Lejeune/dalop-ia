@@ -74,9 +74,42 @@ def redact(text: str, findings: Sequence[Finding]) -> Redaction:
     return Redaction(text=session.redact(text, findings), mapping=session.mapping)
 
 
+# Variantes que les assistants d'IA produisent souvent en recopiant un jeton :
+# casse ou accents changés ([Téléphone_1]), espace ou tiret à la place du
+# souligné ([TELEPHONE 1]), espaces dans les crochets, ou crochets supprimés (TELEPHONE_1).
+_TOKEN = re.compile(r"\[([A-Z]+(?:_[A-Z]+)*)_(\d+)\]")
+_ACCENTS = {"A": "AÀÂÄ", "C": "CÇ", "E": "EÉÈÊË", "I": "IÎÏ", "O": "OÔÖ", "U": "UÙÛÜ"}
+
+
+def _label_pattern(label: str) -> str:
+    parts = []
+    for ch in label:
+        if ch == "_":
+            parts.append(r"[_\s-]?")
+        elif ch in _ACCENTS:
+            parts.append("[" + _ACCENTS[ch] + _ACCENTS[ch].lower() + "]")
+        else:
+            parts.append(re.escape(ch))
+    return "".join(parts)
+
+
+def _variant_pattern(token: str) -> str:
+    """Expression qui reconnaît le jeton et ses variantes courantes, sans confondre _1 et _10."""
+    m = _TOKEN.fullmatch(token)
+    if not m:
+        return re.escape(token)
+    label, number = m.groups()
+    lab = _label_pattern(label)
+    bracketed = rf"\[\s*{lab}[_\s-]?{number}\s*\]"
+    bare = rf"(?<![\w\[]){lab}_{number}(?![\w\]])"
+    return f"{bracketed}|{bare}"
+
+
 def restore(text: str, mapping: dict[str, str]) -> str:
-    """Remet les vraies valeurs à la place des jetons."""
+    """Remet les vraies valeurs à la place des jetons, y compris leurs variantes courantes."""
     if not mapping:
         return text
-    pattern = re.compile("|".join(re.escape(t) for t in sorted(mapping, key=len, reverse=True)))
-    return pattern.sub(lambda m: mapping[m.group(0)], text)
+    ordered = sorted(mapping, key=len, reverse=True)
+    groups = {f"t{i}": token for i, token in enumerate(ordered)}
+    pattern = re.compile("|".join(f"(?P<{g}>{_variant_pattern(t)})" for g, t in groups.items()), re.IGNORECASE)
+    return pattern.sub(lambda m: mapping[groups[m.lastgroup]], text)

@@ -32,6 +32,12 @@ def test_restorer_releases_ordinary_brackets():
     assert r.push("tableau [1") == "tableau [1"  # « [1 » ne peut pas commencer un jeton
 
 
+def test_restorer_holds_split_variant_token():
+    r = StreamRestorer(session())
+    out = [r.push("Appelez le [Télé"), r.push("phone 1] demain."), r.flush()]
+    assert "".join(out) == "Appelez le 699123456 demain."
+
+
 def test_restorer_flush_returns_incomplete_tail():
     r = StreamRestorer(session())
     assert r.push("fin [PER") == "fin "

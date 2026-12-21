@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Profils des sites d'IA : où l'extension trouve la zone de saisie et le bouton d'envoi.
+#
+# Les sites changent leur page sans prévenir. Ces sélecteurs CSS sont essayés en premier ;
+# si aucun ne correspond, l'extension retombe sur sa détection générique (zone de texte ou
+# éditeur riche, bouton dont le libellé évoque l'envoi).
+#
+# Une version plus récente peut arriver par un paquet signé (dossier sites/ du paquet) :
+# elle remplace site par site celle-ci, sans republier l'extension.
+#
+# À VÉRIFIER sur les vrais sites avec le diagnostic de l'extension : ces sélecteurs suivent
+# l'interface publique connue des sites et peuvent avoir changé.
+version: "2026.12.19"
+sites:
+  chatgpt.com:
+    editeur:
+      - "#prompt-textarea"
+      - "div.ProseMirror[contenteditable='true']"
+    envoi:
+      - "button[data-testid='send-button']"
+      - "#composer-submit-button"
+  chat.openai.com:
+    meme_que: chatgpt.com
+  claude.ai:
+    editeur:
+      - "div.ProseMirror[contenteditable='true']"
+      - "[data-testid='chat-input'] [contenteditable='true']"
+    envoi:
+      - "button[aria-label='Send message']"
+      - "button[aria-label='Envoyer le message']"
+      - "button[aria-label*='Send' i]"
+      - "button[aria-label*='Envoyer' i]"
+  gemini.google.com:
+    editeur:
+      - "rich-textarea .ql-editor[contenteditable='true']"
+      - "div.ql-editor[contenteditable='true']"
+    envoi:
+      - "button.send-button"
+      - "button[aria-label*='Send' i]"
+      - "button[aria-label*='Envoyer' i]"
+  copilot.microsoft.com:
+    editeur:
+      - "textarea#userInput"
+      - "textarea"
+    envoi:
+      - "button[aria-label*='Submit' i]"
+      - "button[aria-label*='Send' i]"
+      - "button[aria-label*='Envoyer' i]"
+  chat.mistral.ai:
+    editeur:
+      - "div.ProseMirror[contenteditable='true']"
+      - "textarea"
+    envoi:
+      - "button[type='submit']"
+      - "button[aria-label*='Send' i]"
+  chat.deepseek.com:
+    editeur:
+      - "textarea#chat-input"
+      - "textarea"
+    # pas de sélecteur d'envoi sûr connu : détection générique
+  www.perplexity.ai:
+    editeur:
+      - "#ask-input"
+      - "textarea"
+    envoi:
+      - "button[aria-label*='Submit' i]"
+      - "button[data-testid='submit-button']"
+  perplexity.ai:
+    meme_que: www.perplexity.ai
+  poe.com:
+    editeur:
+      - "textarea"
+    envoi:
+      - "button[data-button-send='true']"
+      - "button[aria-label*='Send' i]"

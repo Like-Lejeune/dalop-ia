@@ -3,7 +3,7 @@
   "name": "DaLoP IA — Protection des données envoyées à l'IA",
   "short_name": "DaLoP IA",
   "author": "PsikaLab",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Masque les données sensibles (RIB, téléphones, NIU, secrets…) avant qu'elles partent vers les assistants d'IA. Analyse 100 % locale.",
   "minimum_chrome_version": "116",
   "permissions": [

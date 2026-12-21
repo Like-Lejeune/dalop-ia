@@ -14,8 +14,13 @@
  * est prévenu ; en mode « fermé » (DLP_BROWSER_FAIL_MODE=closed ou stratégie de groupe),
  * l'envoi est bloqué.
  *
- * La détection des zones de saisie et des boutons d'envoi est volontairement générique pour
- * résister aux changements d'interface des sites.
+ * Zones de saisie et boutons d'envoi : d'abord les sélecteurs du profil du site (fournis par la
+ * passerelle, mis à jour par paquet signé quand un site change sa page), puis une détection
+ * générique si le profil ne trouve rien.
+ *
+ * Diagnostic : la fenêtre de l'extension peut demander l'état de la page (zone de saisie et
+ * bouton trouvés, étapes du dernier envoi). Le diagnostic ne contient jamais le texte saisi,
+ * seulement des types, des libellés de l'interface du site et des résultats d'étapes.
  */
 (function () {
   "use strict";
@@ -32,6 +37,68 @@
   let pending = false;       // un envoi est en cours d'analyse
   let bypass = false;        // l'événement suivant est notre propre relance : le laisser passer
   let warnedAt = 0;
+  let profile = { editeur: [], envoi: [] };
+  let profileInfo = { source: null, version: null };
+  const diag = { interceptions: 0, last: null };
+
+  // ------------------------------------------------------------------ profil du site
+  function loadProfile() {
+    let reply;
+    try {
+      reply = chrome.runtime.sendMessage({ type: "site-profile", host: SITE });
+    } catch (e) {
+      return;
+    }
+    reply.then((r) => {
+      if (!r) return;
+      if (r.profile) profile = r.profile;
+      profileInfo = { source: r.source, version: r.version };
+    }).catch(() => {});
+  }
+  loadProfile();
+  setInterval(loadProfile, 600000);
+
+  function matchesAny(el, selectors) {
+    for (const sel of selectors) {
+      try {
+        if (el.matches(sel)) return true;
+      } catch (e) { /* sélecteur invalide : ignoré */ }
+    }
+    return false;
+  }
+
+  function queryAll(selectors) {
+    const found = [];
+    for (const sel of selectors) {
+      try {
+        for (const el of document.querySelectorAll(sel)) if (!found.includes(el)) found.push(el);
+      } catch (e) { /* sélecteur invalide : ignoré */ }
+    }
+    return found;
+  }
+
+  function visible(el) {
+    return Boolean(el && el.isConnected && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+  }
+
+  /* Description d'un élément pour le diagnostic : sa nature, jamais son contenu. */
+  function describe(el) {
+    if (!el) return null;
+    let kind = el.tagName === "TEXTAREA" ? "zone de texte" : el.tagName === "INPUT" ? "champ texte"
+      : el.isContentEditable ? "éditeur riche" : el.tagName.toLowerCase();
+    const cls = typeof el.className === "string" ? el.className : "";
+    if (/ProseMirror/.test(cls)) kind += " (ProseMirror)";
+    else if (/ql-editor/.test(cls)) kind += " (Quill)";
+    else if (/lexical|editor/i.test(cls)) kind += " (éditeur)";
+    return kind + (el.id ? " #" + el.id.slice(0, 40) : "");
+  }
+
+  function buttonLabel(b) {
+    if (!b) return null;
+    const label = b.getAttribute("aria-label") || b.getAttribute("data-testid") || b.getAttribute("title")
+      || (b.textContent || "").trim() || b.id || b.tagName.toLowerCase();
+    return label.slice(0, 60);
+  }
 
   // ------------------------------------------------------------------ mode
   function refreshMode() {
@@ -51,7 +118,7 @@
     if (!node || node.nodeType !== 1) return false;
     if (node.tagName === "TEXTAREA") return true;
     if (node.tagName === "INPUT" && /^(text|search)$/i.test(node.type || "text")) return true;
-    return node.isContentEditable === true;
+    return node.isContentEditable === true || (profile.editeur.length > 0 && matchesAny(node, profile.editeur));
   }
 
   function editorRoot(node) {
@@ -77,17 +144,28 @@
     return null;
   }
 
-  function findEditorNear(button) {
-    return nearest(button, "textarea, [contenteditable='true'], [contenteditable=''], input[type='text']",
-                   (c) => readText(c).trim() !== "") || lastEditor;
+  function profileEditor(nonEmpty) {
+    return queryAll(profile.editeur).map(editorRoot).find((e) => visible(e) && (!nonEmpty || readText(e).trim() !== "")) || null;
   }
 
-  function sendButtonNear(editor) {
-    return nearest(editor, "button, [role='button']",
-                   (b) => isSendButton(b) && !b.disabled && b.getAttribute("aria-disabled") !== "true");
+  function findEditorNear(button) {
+    return profileEditor(true)
+      || nearest(button, "textarea, [contenteditable='true'], [contenteditable=''], input[type='text']",
+                 (c) => readText(c).trim() !== "") || lastEditor;
+  }
+
+  function usable(b) {
+    return !b.disabled && b.getAttribute("aria-disabled") !== "true";
+  }
+
+  function sendButtonNear(editor, includeDisabled) {
+    const accept = (b) => visible(b) && (includeDisabled || usable(b));
+    return queryAll(profile.envoi).find(accept)
+      || nearest(editor, "button, [role='button']", (b) => isSendButton(b) && (includeDisabled || usable(b)));
   }
 
   function isSendButton(button) {
+    if (profile.envoi.length && matchesAny(button, profile.envoi)) return true;
     const label = [button.getAttribute("aria-label"), button.getAttribute("data-testid"), button.getAttribute("title"),
                    button.type === "submit" ? "submit" : "", button.textContent].join(" ");
     return SEND_LABEL.test(label);
@@ -126,6 +204,7 @@
       bypass = true;
       try {
         const target = button && button.isConnected && !button.disabled ? button : sendButtonNear(editor);
+        if (diag.last) diag.last.relance = target ? "bouton « " + buttonLabel(target) + " »" : "touche Entrée simulée";
         if (target) {
           target.click();
         } else {
@@ -138,7 +217,26 @@
         bypass = false;
         pending = false;
       }
+      confirmSent(editor);
     }, 60); // laisse le temps au site de prendre en compte le nouveau texte
+  }
+
+  /* Le site a-t-il vraiment envoyé ? Après un envoi, les assistants vident la zone de saisie. */
+  function confirmSent(editor) {
+    const attempt = diag.last;
+    if (!attempt) return;
+    attempt.envoye = null;
+    setTimeout(() => {
+      const current = editor && editor.isConnected ? editor : (profileEditor(false) || lastEditor);
+      attempt.envoye = current ? readText(current).trim() === "" : null;
+    }, 2500);
+  }
+
+  function startAttempt(trigger, editor) {
+    diag.interceptions += 1;
+    diag.last = { a: Date.now(), declencheur: trigger, zone: describe(editor), analyse: "en cours",
+                  detections: null, remplacement: null, relance: null, envoye: null };
+    return diag.last;
   }
 
   // ------------------------------------------------------------------ analyse
@@ -158,10 +256,19 @@
     if (content === lastText && now - lastAt < 2000) return; // même envoi capté deux fois
     lastText = content;
     lastAt = now;
+    const attempt = trigger === "paste" ? null : startAttempt("observation", lastEditor);
     ask(content, trigger).then((reply) => {
       if (reply && reply.result && reply.result.mode) mode = reply.result.mode;
-      if (reply && reply.error) return warn(reply.error, false);
+      if (reply && reply.error) {
+        if (attempt) attempt.analyse = "erreur : " + reply.error;
+        return warn(reply.error, false);
+      }
       const result = reply && reply.result;
+      if (attempt && result) {
+        attempt.analyse = "ok";
+        attempt.detections = result.findings.length;
+        attempt.remplacement = "non (mode observation)";
+      }
       if (result && result.findings.length && reply.notify) {
         toast("Données sensibles détectées dans votre message", result.findings.map((f) => f.label), result.max_severity,
               "Mode observation : le message a été envoyé tel quel.");
@@ -176,9 +283,11 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     pending = true;
+    const attempt = startAttempt(event.type === "keydown" ? "touche Entrée" : "clic sur « " + buttonLabel(button) + " »", editor);
     ask(content, "submit").then((reply) => {
       if (reply && reply.result && reply.result.mode) mode = reply.result.mode;
       if (!reply || reply.error) {
+        attempt.analyse = "erreur : " + (reply ? reply.error : "sans réponse");
         if (reply && reply.failMode === "closed" && reply.error !== "stale") {
           pending = false;
           return toast("Envoi bloqué : la protection DaLoP IA ne répond pas", [], "critical",
@@ -188,8 +297,13 @@
         return resend(editor, button);
       }
       const result = reply.result;
+      attempt.analyse = "ok";
+      attempt.detections = result.findings.length;
+      attempt.remplacement = result.action === "redact" ? "en cours" : "rien à masquer";
       if (result.action === "redact" && typeof result.redacted_content === "string") {
-        if (!replaceText(editor, result.redacted_content)) {
+        const replaced = replaceText(editor, result.redacted_content);
+        attempt.remplacement = replaced ? "ok" : "échec (le site a refusé le nouveau texte)";
+        if (!replaced) {
           // Le site n'a pas accepté le remplacement : ne rien envoyer plutôt qu'envoyer l'original.
           pending = false;
           toast("Masquage impossible sur ce site", result.findings.map((f) => f.label), "critical",
@@ -206,6 +320,7 @@
       }
       resend(editor, button);
     }).catch(() => {
+      attempt.analyse = "erreur : passerelle injoignable";
       warn("unreachable", true);
       resend(editor, button);
     });
@@ -268,6 +383,35 @@
     const text = e.clipboardData && e.clipboardData.getData("text/plain");
     if (text && text.trim().length >= MIN_LENGTH) observe(text, "paste");
   }, true);
+
+  // ------------------------------------------------------------------ diagnostic
+  function snapshot() {
+    const fromProfile = profileEditor(false);
+    const editor = fromProfile || (lastEditor && lastEditor.isConnected ? lastEditor : null)
+      || [...document.querySelectorAll("textarea, [contenteditable='true'], input[type='text']")].map(editorRoot).find(visible) || null;
+    const button = editor ? sendButtonNear(editor, true) : queryAll(profile.envoi).find(visible) || null;
+    return {
+      site: SITE,
+      extension: chrome.runtime.getManifest().version,
+      mode,
+      profil: { source: profileInfo.source || "générique", version: profileInfo.version,
+                selecteurs_zone: profile.editeur.length, selecteurs_envoi: profile.envoi.length },
+      zone: editor ? { trouvee: true, via: fromProfile ? "profil" : "générique", type: describe(editor) } : { trouvee: false },
+      bouton: button ? { trouve: true, libelle: buttonLabel(button), actif: usable(button),
+                         via: profile.envoi.length && matchesAny(button, profile.envoi) ? "profil" : "générique" }
+                     : { trouve: false },
+      interceptions: diag.interceptions,
+      dernier_envoi: diag.last ? { ...diag.last, il_y_a_s: Math.round((Date.now() - diag.last.a) / 1000), a: undefined } : null,
+    };
+  }
+
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message && message.type === "diagnose") {
+      loadProfile();
+      sendResponse(snapshot());
+    }
+    return false;
+  });
 
   // ------------------------------------------------------------------ notification
   let host = null;

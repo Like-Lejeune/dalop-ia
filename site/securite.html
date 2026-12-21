@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sécurité et transparence — DaLoP IA</title>
+<meta name="claude:search" content="Site vitrine bilingue de DaLoP IA, un produit de PsikaLab qui masque les données sensibles avant leur envoi aux assistants d'IA. On y découvre le fonctionnement, la sécurité, les offres et un formulaire pour demander un diagnostic. Charte ivoire, encre et ocre avec une barre de masquage, façon page d'accueil de logiciel B2B.">
+<meta name="description" content="Ce que DaLoP IA enregistre, ce qu'il n'enregistre jamais, et où tourne chaque élément.">
+<meta name="theme-color" content="#14161A">
+<meta property="og:title" content="Sécurité et transparence — DaLoP IA">
+<meta property="og:description" content="Ce que DaLoP IA enregistre, ce qu'il n'enregistre jamais, et où tourne chaque élément.">
+<meta property="og:image" content="assets/img/signe-128.png">
+<link rel="alternate" hreflang="en" href="en/security.html">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" href="assets/img/signe.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/SpaceGrotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/logo-sombre.svg" alt="DaLoP IA, accueil" width="170" height="34"></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="nav" id="nav" aria-label="Navigation">
+   <a href="produit.html">Produit</a><a href="securite.html" aria-current="page">Sécurité</a><a href="offres.html">Offres</a><a href="a-propos.html">À propos</a>
+   <a class="lang" href="en/security.html" hreflang="en" lang="en" aria-label="English version">EN</a>
+   <a class="btn btn--main" href="contact.html">Demander un diagnostic</a>
+  </nav>
+ </div>
+</header>
+<main id="contenu">
+<section class="page-head"><div class="wrap"><span class="kicker">Sécurité et transparence</span><h1>Conçu pour que vos données ne sortent pas.</h1><p class="lead">Un outil qui protège les données doit d'abord montrer ce qu'il en fait. Voici, sans détour, ce que DaLoP IA garde et ce qu'il ne garde jamais.</p></div></section>
+<section class="section section--sand"><div class="wrap grid g2">
+ <div class="card"><h3>Ce qui est enregistré</h3><ul class="checks">
+  <li>La date, le site d'IA et la décision (masqué, observé, bloqué)</li><li>Les types de données détectés et leur nombre</li><li>Un identifiant d'utilisateur pseudonymisé</li><li>Le signal de présence des postes (identifiant tiré au hasard)</li></ul></div>
+ <div class="card"><h3>Ce qui n'est jamais enregistré</h3><ul class="checks no">
+  <li>Le texte des messages</li><li>Les valeurs détectées (numéros, RIB, montants…)</li><li>Les réponses de l'IA</li><li>L'historique de navigation des employés</li></ul></div>
+</div></section>
+<section class="section"><div class="wrap grid g3">
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="7" rx="1.5"/><rect x="4" y="13.5" width="16" height="7" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg></span><h3>Tout tourne chez vous</h3><p>Extension, passerelle et console s'installent sur votre infrastructure. PsikaLab ne reçoit ni texte, ni métadonnée, ni statistique d'usage.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2M16 5.2a3 3 0 0 1 0 5.6M17.5 13.9c1.9.6 3 2.4 3 5.1"/></svg></span><h3>Les employés sont informés</h3><p>Chaque poste dispose d'une page de transparence qui explique ce qui est contrôlé, dans quel mode, et à qui s'adresser.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 3.5 7.5v9L12 21.2l8.5-4.7v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9.2"/></svg></span><h3>Mises à jour vérifiées</h3><p>Les paquets de règles et de modèles sont signés (Ed25519). Votre serveur refuse tout paquet dont la signature ou le contenu ne correspond pas.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-5 4 5 4M15 8l5 4-5 4"/></svg></span><h3>Code vérifiable</h3><p>Le socle est ouvert, sous licence AGPL-3.0. Vos auditeurs peuvent le lire, le tester et le compiler eux-mêmes. <a href="https://github.com/Like-Lejeune/dalop-ia">GitHub</a></p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Accès protégés</h3><p>L'extension ne parle qu'à votre passerelle, avec un jeton. La console refuse de démarrer sans mot de passe et peut être limitée à vos adresses IP.</p></div>
+ <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span><h3>Polices et site sans traceur</h3><p>Même ce site respecte la règle : polices hébergées ici, aucun cookie, aucune mesure d'audience.</p></div>
+</div></section>
+<section class="section section--ink"><div class="wrap prose">
+ <span class="kicker">Conformité</span><h2>Un appui pour la protection des données personnelles.</h2>
+ <p class="lead">Au Cameroun, la loi n° 2024/017 relative à la protection des données à caractère personnel encadre notamment leur transfert vers l'étranger. Un prompt envoyé à un assistant d'IA hébergé hors du pays peut en être un.</p>
+ <p class="muted">DaLoP IA aide à limiter ce qui sort et à documenter les usages de l'IA. Il ne remplace pas un avis juridique : faites valider votre démarche par votre responsable conformité ou votre conseil.</p>
+</div></section>
+<section class="section"><div class="wrap callout"><p>Une question de sécurité, un audit à mener ? Nous répondons en détail.</p><a class="btn btn--main" href="contact.html">Nous écrire</a></div></section>
+</main>
+<footer class="foot">
+ <div class="wrap">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <img src="assets/img/logo-sombre.svg" alt="DaLoP IA" width="160" height="32">
+   <p>Vos données restent chez vous, même quand vos équipes utilisent l'IA.</p>
+   <p>un produit PsikaLab</p>
+  </div>
+  <div><h3>Produit</h3><ul><li><a href="produit.html">Fonctionnement</a></li><li><a href="securite.html">Sécurité et transparence</a></li><li><a href="offres.html">Offres</a></li></ul></div>
+  <div><h3>PsikaLab</h3><ul><li><a href="a-propos.html">À propos</a></li><li><a href="contact.html">Contact</a></li><li><a href="confidentialite.html">Confidentialité</a></li><li><a href="mailto:contact@psikalab.space">contact@psikalab.space</a></li></ul></div>
+  <div><h3>Code ouvert</h3><p>Le socle est libre, sous licence AGPL-3.0.</p><p style="margin-top:8px"><a href="https://github.com/Like-Lejeune/dalop-ia">Voir le code sur GitHub</a></p></div>
+  <div class="legal"><span>© 2026 PsikaLab · Yaoundé, Cameroun</span><span>Ce site ne dépose aucun cookie et ne contient aucun traceur.</span></div>
+ </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
